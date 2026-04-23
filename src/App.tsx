@@ -1,8 +1,10 @@
 import Formulario from "./components/Formulario"
 import ListadoPacientes from "./components/ListadoPacientes"
+import { usePacienteStore } from "./store/store"
 
 
 function App() {
+  const pacienteActivo = usePacienteStore((state) => state.pacienteActivo)
 
   return (
     <>
@@ -13,7 +15,7 @@ function App() {
           </h1>
 
           <div className="mt-12 md:flex">
-              <Formulario />
+              <Formulario key={pacienteActivo?.id ?? 'nuevo'} />
               <ListadoPacientes />
           </div>
       </div>

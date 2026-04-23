@@ -1,8 +1,15 @@
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import Error from './Error'
 import type { DraftPatient } from '../types'
 import { usePacienteStore } from '../store/store'
+
+const emptyValues: DraftPatient = {
+    name: '',
+    caretaker: '',
+    email: '',
+    date: '',
+    symptoms: ''
+}
 
 const Formulario = () => {
 
@@ -11,34 +18,30 @@ const Formulario = () => {
     const actualizarPaciente = usePacienteStore((state) => state.actualizarPaciente)
     const limpiarPacienteActivo = usePacienteStore((state) => state.limpiarPacienteActivo)
 
-    const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm<DraftPatient>()
-
-    useEffect(() => {
-        if (pacienteActivo) {
-            setValue('name', pacienteActivo.name)
-            setValue('caretaker', pacienteActivo.caretaker)
-            setValue('email', pacienteActivo.email)
-            setValue('date', pacienteActivo.date)
-            setValue('symptoms', pacienteActivo.symptoms)
-        }
-    }, [pacienteActivo])
+    const { register, handleSubmit, formState: { errors }, reset } = useForm<DraftPatient>({
+        defaultValues: pacienteActivo
+            ? {
+                name: pacienteActivo.name,
+                caretaker: pacienteActivo.caretaker,
+                email: pacienteActivo.email,
+                date: pacienteActivo.date,
+                symptoms: pacienteActivo.symptoms
+            }
+            : emptyValues
+    })
 
     const registrarPaciente = (data: DraftPatient) => {
         if (pacienteActivo) {
             actualizarPaciente(data)
         } else {
             agregarPaciente(data)
+            reset(emptyValues)
         }
-        reset()
     }
 
     const handleCancelar = () => {
         limpiarPacienteActivo()
-        reset()
     }
-
-
-
 
     return (
         <div className="md:w-1/2 lg:w-2/5 mx-5">
@@ -72,7 +75,6 @@ const Formulario = () => {
                     {errors.name &&
                         <Error>{errors.name?.message?.toString()}</Error>
                     }
-                    
                 </div>
 
                 <div className="mb-5">

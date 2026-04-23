@@ -23,43 +23,46 @@ const crearPaciente = (data: DraftPatient): Patient => {
 export const usePacienteStore = create<PacientesState>()(
     persist(
         (set) => ({
-    pacientes: [],
-    pacienteActivo: null,
-    
-    agregarPaciente: (data) => 
-        set((state) => ({ pacientes: [...state.pacientes, crearPaciente(data)] })),
-   
-    eliminarPaciente: (id) => {
-        set((state) => ({
-            pacientes: state.pacientes.filter(paciente => paciente.id !== id)
-        }))
-    },
+            pacientes: [],
+            pacienteActivo: null,
 
-    establecerPacienteActivo: (paciente) => {
-        set(() => ({
-            pacienteActivo: paciente
-        }))
-    },
+            agregarPaciente: (data) =>
+                set((state) => ({ pacientes: [...state.pacientes, crearPaciente(data)] })),
 
-    actualizarPaciente: (data) => {
-        set((state) => ({
-            pacientes: state.pacientes.map(paciente => 
-                paciente.id === state.pacienteActivo?.id 
-                    ? { id: paciente.id, ...data }
-                    : paciente
-            ),
-            pacienteActivo: null
-        }))
-    },
+            eliminarPaciente: (id) => {
+                set((state) => ({
+                    pacientes: state.pacientes.filter(paciente => paciente.id !== id)
+                }))
+            },
 
-    limpiarPacienteActivo: () => {
-        set(() => ({
-            pacienteActivo: null
-        }))
-    }
+            establecerPacienteActivo: (paciente) => {
+                set(() => ({
+                    pacienteActivo: paciente
+                }))
+            },
+
+            actualizarPaciente: (data) => {
+                set((state) => ({
+                    pacientes: state.pacientes.map(paciente =>
+                        paciente.id === state.pacienteActivo?.id
+                            ? { id: paciente.id, ...data }
+                            : paciente
+                    ),
+                    pacienteActivo: null
+                }))
+            },
+
+            limpiarPacienteActivo: () => {
+                set(() => ({
+                    pacienteActivo: null
+                }))
+            }
         }),
         {
-            name: 'pacientes-storage', // nombre de la clave en localStorage
+            name: 'pacientes-storage',
+            partialize: (state) => ({
+                pacientes: state.pacientes
+            }),
         }
     )
 )
